@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Third Month First Day Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; }
+    .wrap { max-width: 520px; }
+    label { display:block; margin: 0 0 8px; font-weight: 600; }
+    input { padding: 10px; width: 100%; box-sizing: border-box; }
+    button { margin-top: 10px; padding: 10px 12px; cursor: pointer; }
+    .out { margin-top: 12px; padding: 12px; background: #f4f6f8; border-radius: 8px; }
+    .small { color:#666; font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <label for="d">Enter a date</label>
+    <input id="d" type="date" />
+    <button id="calc">Calculate</button>
+
+    <div class="out" id="result">Result will appear here.</div>
+    <div class="small">Rule: add 3 months, then return the 1st day of that month.</div>
+  </div>
+
+  <script>
+    function firstOfThirdMonthFrom(inputDateStr) {
+      // Parse as UTC to avoid timezone “day shift”
+      const [y, m, d] = inputDateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+
+      // Add 3 months
+      const newMonth = dt.getUTCMonth() + 3;
+      const newYear = dt.getUTCFullYear() + Math.floor(newMonth / 12);
+      const monthIndex = ((newMonth % 12) + 12) % 12;
+
+      // Return first day of that month
+      const out = new Date(Date.UTC(newYear, monthIndex, 1));
+      return out.toISOString().slice(0, 10); // YYYY-MM-DD
+    }
+
+    document.getElementById("calc").addEventListener("click", () => {
+      const val = document.getElementById("d").value;
+      const el = document.getElementById("result");
+
+      if (!val) {
+        el.textContent = "Please select a date first.";
+        return;
+      }
+      const out = firstOfThirdMonthFrom(val);
+      el.textContent = `First day of the 3rd month from ${val} is: ${out}`;
+    });
+  </script>
+</body>
+</html>
